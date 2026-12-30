@@ -1,0 +1,21 @@
+<!doctype html><body><script type="module">
+// יוצר את תמונות הכלים ללוח. מריצים דרך scripts/render-pieces.cjs
+import * as T from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { piece } from './pieces.js'
+const N = 288, r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+r.setPixelRatio(2); r.setSize(N, N); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.9; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap
+const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture
+const cam = new T.OrthographicCamera(-0.62, 0.62, 1.12, -0.12, 0.1, 20)
+window.shot = (theme, type, color) => {
+  const s = new T.Scene(); s.environment = env; s.environmentIntensity = color === 'w' ? 0.42 : 0.62
+  const k = new T.DirectionalLight('#fff4e0', color === 'w' ? 2.1 : 2.7); k.position.set(-3, 5, 4); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); k.shadow.radius = 4; k.shadow.normalBias = 0.05; k.shadow.bias = -0.0004; s.add(k)
+  const rim = new T.DirectionalLight('#cfe0ff', color === 'b' ? 2.4 : 0.8); rim.position.set(4, 3, -3); s.add(rim)
+  const p = piece(type, color, theme); if (type === 'n') p.rotation.y = 0.35; s.add(p)
+  // כל הכלים באותו גודל בסיס; הגובה מותאם למשבצת
+  const h = { p: 1, r: 1.09, n: 1.27, b: 1.38, q: 1.53, k: 1.73 }[type], z = h > 1.2 ? 1.2 / h + (h - 1.2) * 0.13 : 1; p.scale.setScalar(Math.min(1.08, z * 1.02))
+  cam.position.set(0, 2.6, 6); cam.lookAt(0, 0.1, 0); const hh = 0.72; cam.left = -hh; cam.right = hh; cam.bottom = -0.24; cam.top = 1.2; cam.updateProjectionMatrix()
+  r.render(s, cam); const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, N, N); return c.toDataURL('image/webp', 0.9)
+}
+window.ready = true
+</script>
