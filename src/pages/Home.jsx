@@ -139,7 +139,7 @@ function Adults({ level, lessons, done, next, locked, text }) {
     <More />
     <section className="study"><Daily /></section>
     <section className="index"><h2>השיעורים</h2><Levels level={level} />
-      <ol>{lessons.map(l => <li key={l.id}><Link to={`/lesson/${level.id}/${l.id}`}><Piece type={pieceOf(l.id)} color="b" /><b>{l.title}</b><span>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `${l.content.length} שלבים`}</span></Link></li>)}</ol>
+      <ol>{lessons.map(l => <li key={l.id}><Link to={`/lesson/${level.id}/${l.id}`}><Piece type={pieceOf(l.id)} /><b>{l.title}</b><span>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `${l.content.length} שלבים`}</span></Link></li>)}</ol>
     </section>
     <section className="creed"><h2>שלושה עקרונות לכל משחק</h2><div>{text.tips.map(t => <article key={t.id}><h3>{t.title}</h3><p>{t.extraDetails}</p><p className="tip">{t.tip}</p></article>)}</div></section>
   </div>

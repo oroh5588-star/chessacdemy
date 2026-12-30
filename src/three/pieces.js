@@ -5,11 +5,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export const THEMES = {
   kids: { w: ['#fff3d6', 0.25, 1], b: ['#e3260f', 0.22, 1], fat: 1.16, faces: true, lt: '#ffe9ae', dk: '#1f9c62', edge: '#ff9b3d', grain: 0 },
   teens: { w: ['#f4ecd8', 0.18, 1], b: ['#0f5a6c', 0.16, 1], fat: 1, lt: '#eef2e8', dk: '#4f9aa1', edge: '#0f4756', grain: 0 },
-  adults: { w: ['#f3dfb4', 0.3, 0.8], b: ['#5c140c', 0.3, 0.85], fat: 1, lt: '#f0d3a0', dk: '#b57a45', edge: '#8a5228', grain: 1 }
+  adults: { w: ['#e6c48c', 0.34, 0.6], b: ['#2b1512', 0.26, 0.8], fat: 1, lt: '#dcb67c', dk: '#6b3517', edge: '#3b1a0d', grain: 1 }
 }
 export function material(theme, color) {
   const [c, roughness, clearcoat] = THEMES[theme][color]
-  return new T.MeshPhysicalMaterial({ color: c, roughness, clearcoat, clearcoatRoughness: 0.18, envMapIntensity: color === 'b' && theme === 'adults' ? 1.25 : 1 })
+  return new T.MeshPhysicalMaterial({ color: c, roughness, clearcoat, clearcoatRoughness: 0.18, envMapIntensity: color === 'b' && theme === 'adults' ? 1.6 : 1 })
 }
 const BASE = [[0, 0], [0.37, 0], [0.4, 0.03], [0.4, 0.09], [0.37, 0.13], [0.34, 0.145], [0.345, 0.18], [0.32, 0.22], [0.27, 0.25], [0.25, 0.27]]
 const ring = (r, y, t = 0.035) => [[r - 0.05, y - t], [r, y - t * 0.6], [r + 0.012, y], [r, y + t * 0.6], [r - 0.05, y + t]]

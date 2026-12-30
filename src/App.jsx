@@ -28,10 +28,10 @@ function Header() {
   const { progress, mode, setMode, kids } = useProgress(), { user, logout } = useAuth()
   return (
     <header className="top">
-      <Link to="/" className="logo"><Piece type="n" color="b" /><span>בית הספר לשחמט</span></Link>
+      <Link to="/" className="logo"><Piece type="n" color={mode === "adults" ? "w" : "b"} /><span>בית הספר לשחמט</span></Link>
       <div className="worlds" role="group" aria-label="בחירת מסלול">{WORLDS.map(([id, t]) => <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{t}</button>)}</div>
       <div className="me"><SoundButton /><Link to="/journey" className="stars" aria-label={`הדרך שלי, ${progress.stars} כוכבים`}><Star />{progress.stars}</Link>{user ? <button className="link" onClick={logout}>יציאה</button> : <Link to="/auth" className="link">כניסה</Link>}</div>
-      <nav aria-label="ראשי">{NAV.filter(n => !(kids && n[3])).map(([to, t, p, , more]) => <NavLink key={to} to={to} end={to === '/'} className={more && !kids ? 'more' : ''}><Piece type={p} color="b" />{t}</NavLink>)}</nav>
+      <nav aria-label="ראשי">{NAV.filter(n => !(kids && n[3])).map(([to, t, p, , more]) => <NavLink key={to} to={to} end={to === '/'} className={more && !kids ? 'more' : ''}><Piece type={p} color={mode === "adults" ? "w" : "b"} />{t}</NavLink>)}</nav>
     </header>
   )
 }

@@ -6,7 +6,7 @@ import { THEMES, material, piece, squareTexture } from './pieces.js'
 
 const at = s => [s.charCodeAt(0) - 100.5, 4.5 - s[1]]
 const ease = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
-const LIGHT = { kids: ['#fff3d0', 2.5, '#8fd0ff', 0.42], teens: ['#ffe2b8', 2.8, '#9ad7e0', 0.42], adults: ['#fff0d2', 2.9, '#cfe2ff', 0.5] }
+const LIGHT = { kids: ['#fff3d0', 2.5, '#8fd0ff', 0.42], teens: ['#ffe2b8', 2.8, '#9ad7e0', 0.42], adults: ['#ffd9a0', 3.3, '#c25a6c', 0.42] }
 
 export class World {
   constructor(box, theme, { cast, onPoke, tilt = 0.62, dist = 13.6, spin = 0.5, look = 0, side = 0, wide = 1.12 } = {}) {
