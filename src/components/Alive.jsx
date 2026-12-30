@@ -1,4 +1,3 @@
-import voices from '../data/voice.json'
 import { plain, voiceId } from '../lib/voice.js'
 import { useEffect, useRef, useState } from 'react'
 import { onSound, play, setSound, soundOn } from '../lib/sound.js'
@@ -21,9 +20,11 @@ export function SoundButton() {
   return <button className="snd" aria-pressed={v} aria-label={v ? 'השתקת צלילים' : 'הפעלת צלילים'} onClick={() => { setSound(!v); play('pop') }}><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" /><path className="wave" d={v ? 'M16.5 8.5q3 3.5 0 7M19 6q5 6 0 12' : 'M16.5 9.5l5 5M21.5 9.5l-5 5'} /></svg></button>
 }
 // הקראה: קובץ מוקלט אם יש, ואם לא, הקול העברי של המכשיר
-const RECORDED = new Set(voices)
+const base = `${import.meta.env.BASE_URL}voice/`
+let asked
+const recorded = () => asked ??= fetch(base + 'list.json').then(r => r.json()).then(l => new Set(l)).catch(() => new Set())
 export function ReadAloud({ text }) {
-  const [voice, setVoice] = useState(null), audio = useRef(null), id = voiceId(text), file = RECORDED.has(id)
+  const [voice, setVoice] = useState(null), audio = useRef(null), id = voiceId(text), [list, setList] = useState(null), file = list?.has(id)
   const device = () => { if (!voice) return; const u = new SpeechSynthesisUtterance(plain(text)); u.voice = voice; u.lang = 'he-IL'; u.rate = 0.9; speechSynthesis.speak(u) }
   const stop = () => { audio.current?.pause(); audio.current = null; window.speechSynthesis?.cancel() }
   useEffect(() => {
@@ -31,7 +32,8 @@ export function ReadAloud({ text }) {
     const f = () => setVoice(s.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null)
     f(); s.addEventListener?.('voiceschanged', f); return () => { s.removeEventListener?.('voiceschanged', f) }
   }, [])
+  useEffect(() => { let on = true; recorded().then(l => on && setList(l)); return () => { on = false } }, [])
   useEffect(() => stop, [text])
   if (!file && !voice) return null
-  return <button className="btn alt" onClick={() => { stop(); if (!file) return device(); const a = audio.current = new Audio(`${import.meta.env.BASE_URL}voice/${id}.mp3`); a.play().catch(() => { if (audio.current === a) device() }) }}>הקריאו לי</button>
+  return <button className="btn alt" onClick={() => { stop(); if (!file) return device(); const a = audio.current = new Audio(base + id + '.mp3'); a.play().catch(() => { if (audio.current === a) device() }) }}>הקריאו לי</button>
 }

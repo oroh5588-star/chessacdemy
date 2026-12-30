@@ -15,6 +15,7 @@ for (const [level, list] of Object.entries(LESSONS)) if (!adult.has(level)) for 
 const todo = [...texts].filter(([id]) => !existsSync(new URL(id + '.mp3', dir))), chars = todo.reduce((n, [, t]) => n + t.length, 0)
 console.log(`${texts.size} הקראות, חסרות ${todo.length}, ${chars} תווים, קול ${VOICE}`)
 if (chars > LIMIT) throw new Error('יותר תווים מהצפוי. עוצר כדי לא לחרוג מהמכסה החינמית')
+if (process.argv.includes('--texts')) writeFileSync(process.argv.at(-1), JSON.stringify(Object.fromEntries(texts)))
 if (process.argv.includes('--go')) {
   for (const [id, text] of todo) {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': process.env.GOOGLE_TTS_KEY || 'set-by-proxy' }, body: JSON.stringify({ input: { text }, voice: { languageCode: 'he-IL', name: VOICE }, audioConfig: { audioEncoding: 'MP3' } }) })
@@ -23,5 +24,5 @@ if (process.argv.includes('--go')) {
   }
 }
 const have = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).filter(id => texts.has(id) || (rmSync(new URL(id + '.mp3', dir)), false))
-writeFileSync(new URL('../src/data/voice.json', import.meta.url), JSON.stringify(have.sort()) + '\n')
+writeFileSync(new URL('list.json', dir), JSON.stringify(have.sort()) + '\n')
 console.log(`${have.length} קבצים מוכנים`)
