@@ -1,4 +1,5 @@
 // בודק שכל התוכן חוקי: מהלכי המשחקים והפתיחות, פתרונות החידות וסימוני השיעורים.
+import { STORIES } from '../src/data/stories.js'
 import { Chess } from 'chess.js'
 import { PUZZLES } from '../src/data/puzzles.js'
 import { GAMES } from '../src/data/games.js'
@@ -55,5 +56,6 @@ for (const [id, q] of Object.entries(QUESTS)) {
   while (todo.length && !win) { const next = []; for (const [s, l] of todo) for (const t of reach(q.piece, s, l)) { const r = l.filter(x => x !== t), k = t + r; if (!r.length) win = true; if (!seen.has(k)) { seen.add(k); next.push([t, r]) } } todo = next }
   if (!win) fail('משחק כוכבים', id, 'לא פתיר')
 }
+for (const s of STORIES) s.pages.forEach((p, i) => p[1].forEach(f => { try { new Chess(f) } catch (e) { fail('סיפור', s.id, i + 1, e.message) } }))
 console.log(bad ? bad + ' בעיות' : 'כל התוכן תקין: ' + PUZZLES.length + ' חידות, ' + GAMES.length + ' משחקים, ' + OPENINGS.length + ' פתיחות')
 process.exit(bad ? 1 : 0)

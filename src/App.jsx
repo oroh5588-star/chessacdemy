@@ -9,6 +9,7 @@ import Parents from './pages/Parents.jsx'
 import Rush from './pages/Rush.jsx'
 import Endgames from './pages/Endgames.jsx'
 import Values, { Glossary } from './pages/Values.jsx'
+import Stories from './pages/Stories.jsx'
 import Logo from './components/Logo.jsx'
 import Piece, { Star } from './components/Piece.jsx'
 import { Buddy, Skyline } from './components/Playful.jsx'
@@ -25,8 +26,9 @@ import Games from './pages/Games.jsx'
 import Secrets from './pages/Secrets.jsx'
 import Auth, { Gate } from './pages/Auth.jsx'
 
-const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/secrets', 'טריקים', 'b', 1, 1], ['/values', 'ערכים', 'k', 0, 1]]
+const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/secrets', 'טריקים', 'b', 1, 1], ['/stories', 'סיפורים', 'b', 0, 0, 1], ['/values', 'ערכים', 'k', 0, 1]]
 export const WORLDS = [['kids', 'ילדים'], ['teens', 'נוער'], ['adults', 'מבוגרים']]
+const Kids = ({ children }) => useProgress().kids ? children : <Navigate to="/" replace />
 const Adult = ({ children }) => useProgress().kids ? <Navigate to="/" replace /> : children
 
 function Header() {
@@ -36,7 +38,7 @@ function Header() {
       <Link to="/" className="logo"><Logo face={kids} /><span><small>בית הספר</small> לשחמט</span></Link>
       <div className="worlds" role="group" aria-label="בחירת מסלול">{WORLDS.map(([id, t]) => <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{t}</button>)}</div>
       <div className="me"><SoundButton /><Link to="/journey" className="stars" aria-label={`הדרך שלי, ${progress.stars} כוכבים`}><Star />{progress.stars}</Link>{user ? <button className="link" onClick={logout}>יציאה</button> : <Link to="/auth" className="link">כניסה</Link>}</div>
-      <nav aria-label="ראשי">{NAV.filter(n => !(kids && n[3])).map(([to, t, p, , more]) => <NavLink key={to} to={to} end={to === '/'} className={more && !kids ? 'more' : ''}><Piece type={p} color={mode === "adults" ? "w" : "b"} />{t}</NavLink>)}</nav>
+      <nav aria-label="ראשי">{NAV.filter(n => kids ? !n[3] : !n[5]).map(([to, t, p, , more]) => <NavLink key={to} to={to} end={to === '/'} className={more && !kids ? 'more' : ''}><Piece type={p} color={mode === "adults" ? "w" : "b"} />{t}</NavLink>)}</nav>
     </header>
   )
 }
@@ -66,6 +68,8 @@ export default function App() {
       <Route path="/stars" element={<Hunt />} />
       <Route path="/endgames" element={<Endgames />} />
       <Route path="/values" element={<Values />} />
+      <Route path="/stories" element={<Kids><Stories /></Kids>} />
+      <Route path="/stories/:id" element={<Kids><Stories /></Kids>} />
       <Route path="/glossary" element={<Glossary />} />
       <Route path="/play" element={<Play />} />
       <Route path="/openings" element={<Adult><Openings /></Adult>} />

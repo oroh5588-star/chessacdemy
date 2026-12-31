@@ -6,6 +6,7 @@ import { LESSONS } from '../src/data/lessons.js'
 import { PLANS } from '../src/data/plans.js'
 import { KIDS } from '../src/data/kids.js'
 import { proFilm } from '../src/data/pro.js'
+import { STORIES, spoken } from '../src/data/stories.js'
 import { LEVELS } from '../src/data/levels.js'
 import { plain, voiceId } from '../src/lib/voice.js'
 
@@ -15,6 +16,7 @@ const dir = new URL('../public/voice/', import.meta.url), texts = new Map(), add
 for (const f of [...FILMS, ...FILMS.map(proFilm)]) for (const s of f.scenes) add(s.text)
 const adult = new Set(LEVELS.filter(l => l.adult).map(l => l.id))
 for (const [level, list] of Object.entries(LESSONS)) if (!adult.has(level)) for (const l of list) { const p = PLANS[l.id]; [p.goal, p.do[1], p.slip[2], p.quiz[0]].forEach(add); l.content.forEach((s, i) => add(KIDS[l.id]?.[i] || s.text)) }
+for (const s of STORIES) s.pages.forEach((_, i) => add(spoken(s, i)))
 const todo = [...texts].filter(([id]) => !existsSync(new URL(id + '.mp3', dir))), chars = todo.reduce((n, [, t]) => n + t.length, 0)
 console.log(`${texts.size} הקראות, חסרות ${todo.length}, ${chars} תווים, קול ${VOICE}`)
 if (chars > LIMIT) throw new Error('יותר תווים מהצפוי. עוצר כדי לא לחרוג מהמכסה החינמית')

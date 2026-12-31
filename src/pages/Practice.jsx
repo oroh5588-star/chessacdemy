@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Board from '../components/Board.jsx'
-import { Star } from '../components/Piece.jsx'
+import Piece, { Star } from '../components/Piece.jsx'
 import { LEVELS } from '../data/levels.js'
 import { PUZZLES } from '../data/puzzles.js'
 import { useProgress } from '../lib/progress.jsx'
@@ -9,7 +9,7 @@ import { missed } from '../lib/habit.js'
 import { usePuzzle } from '../lib/usePuzzle.js'
 import { Burst } from '../components/Alive.jsx'
 
-export const Hub = () => <nav className="hub" aria-label="סוגי אימון">{[['/practice', 'חידות'], ['/rush', 'מרוץ חידות'], ['/endgames', 'אימון סיומים'], ['/stars', 'ציד הכוכבים']].map(([to, t]) => <NavLink key={to} to={to} className="">{t}</NavLink>)}</nav>
+export const Hub = () => <nav className="hub" aria-label="סוגי אימון">{[['/practice', 'חידות', 'q'], ['/rush', 'חידות על זמן', 'n'], ['/endgames', 'אימון סיומים', 'r'], ['/stars', 'ציד הכוכבים', 'b']].map(([to, t, p]) => <NavLink key={to} to={to} className=""><Piece type={p} />{t}</NavLink>)}</nav>
 
 export default function Practice() {
   const { state } = useLocation(), { progress } = useProgress(), solved = id => progress.solvedPuzzles.includes(id)

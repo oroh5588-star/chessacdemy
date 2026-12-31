@@ -25,9 +25,9 @@ export default function Rush() {
     if (c.isCheckmate()) { play('star'); setFlash('yes'); setRun(r => ({ ...r, fen: c.fen(), last: m })); next(r => ({ ok: r.ok + 1 })); return }
     setRun(r => ({ ...r, fen: c.fen(), last: m })); setTimeout(() => { const a = c.move(p[1][run.ply + 1]); lock.current = false; setRun(r => ({ ...r, fen: c.fen(), last: a, ply: r.ply + 2 })) }, 450)
   }
-  return <div className="page"><Hub /><header className="head"><h1>מרוץ חידות</h1><p>השיא שלכם: {best}</p></header>
+  return <div className="page"><Hub /><header className="head"><h1>חידות על זמן</h1><p>השיא שלכם: {best}</p></header>
     <div className="split"><div className={'stage rush ' + (flash || '')}><Board fen={fen || '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'} side={side || 'w'} canMove={live ? side : null} onMove={move} last={run?.last} /><Burst on={over && run.ok >= best && run.ok > 0} /></div>
-      <div className="panel">{!run ? <><h2>שלוש דקות. כמה מטים תמצאו?</h2><p>בכל עמדה יש מט. מצאו אותו ועברו לבאה. שלוש טעויות, והמרוץ נגמר.</p><button className="btn" onClick={start}>יוצאים לדרך</button></>
-        : over ? <><h2>{run.ok > 0 && run.ok >= best ? 'שיא חדש!' : 'סוף המרוץ'}</h2><p className="count">{run.ok}</p><p>מטים מצאתם, עם {run.miss} טעויות.</p><button className="btn" onClick={start}>עוד מרוץ</button></>
+      <div className="panel">{!run ? <><h2>שלוש דקות. כמה מטים תמצאו?</h2><p>בכל עמדה יש מט. מצאו אותו ועברו לבאה. שלוש טעויות, והסיבוב נגמר.</p><button className="btn" onClick={start}>יוצאים לדרך</button></>
+        : over ? <><h2>{run.ok > 0 && run.ok >= best ? 'שיא חדש!' : 'סוף הסיבוב'}</h2><p className="count">{run.ok}</p><p>מטים מצאתם, עם {run.miss} טעויות.</p><button className="btn" onClick={start}>לסיבוב נוסף</button></>
           : <><p className="timer" role="timer">{Math.floor(run.left / 60)}:{String(run.left % 60).padStart(2, '0')}</p><p className="status">{side === 'w' ? 'הלבן' : 'השחור'} נותן מט{p[1].length > 1 ? ' בשני מהלכים' : ''}</p><p className="count">{run.ok}</p><div className="score" aria-label={`נשארו ${3 - run.miss} ניסיונות`}>{[0, 1, 2].map(i => <Star key={i} className={'star ' + (i < 3 - run.miss ? '' : 'off')} />)}</div></>}</div></div></div>
 }
