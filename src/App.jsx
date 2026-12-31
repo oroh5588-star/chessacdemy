@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Journey from './pages/Journey.jsx'
 import Films from './pages/Films.jsx'
@@ -31,19 +31,30 @@ import Games from './pages/Games.jsx'
 import Secrets from './pages/Secrets.jsx'
 import Auth, { Gate } from './pages/Auth.jsx'
 
-const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/arcade', 'המגרש', 'p', 0, 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/stories', 'סיפורים', 'b', 0, 0, 1]]
+// [נתיב, שם, כלי, למי, שם מלא]. למי: 1 נוער ומבוגרים, 2 ילדים בלבד. ארבע הראשונות נשארות בסרגל של הטלפון
+const NAV = [['/', 'שיעורים', 'k'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/arcade', 'המגרש', 'p'], ['/films', 'סרטונים', 'q'], ['/stories', 'סיפורים', 'b', 2], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'מפורסמים', 'q', 1, 'משחקים מפורסמים'], ['/secrets', 'טריקים', 'b', 1], ['/values', 'ערכים', 'k']]
+const MAP = [
+  ['לומדים', 'k', [['/', 'שיעורים'], ['/films', 'סרטונים'], ['/openings', 'פתיחות', 1], ['/secrets', 'טריקים', 1], ['/stories', 'סיפורים', 2], ['/glossary', 'מילון']]],
+  ['מתרגלים', 'n', [['/practice', 'אימון'], ['/rush', 'חידות על זמן'], ['/endgames', 'סיומים'], ['/workshop', 'סדנת החידות'], ['/level-test', 'מבחן רמה']]],
+  ['משחקים', 'r', [['/play', 'נגד המחשב'], ['/friend', 'מול חבר'], ['/rivals', 'היריבים'], ['/arcade', 'המגרש'], ['/stars', 'ציד הכוכבים']]],
+  ['מגלים', 'q', [['/famous-games', 'משחקים מפורסמים', 1], ['/values', 'ערכים'], ['/diary', 'היומן שלי'], ['/worksheets', 'דפי עבודה'], ['/parents', 'להורים ולבתי ספר']]]
+]
+const fits = (who, kids) => !who || (who === 2) === kids
+const SiteMap = () => { const { kids } = useProgress(); return <div className="sitemap">{MAP.map(([t, p, links]) => <section key={t}><h2><Piece type={p} color="w" />{t}</h2><ul>{links.filter(l => fits(l[2], kids)).map(([to, name]) => <li key={to}><NavLink to={to} end>{name}</NavLink></li>)}</ul></section>)}</div> }
 export const WORLDS = [['kids', 'ילדים'], ['teens', 'נוער'], ['adults', 'מבוגרים']]
 const Kids = ({ children }) => useProgress().kids ? children : <Navigate to="/" replace />
 const Adult = ({ children }) => useProgress().kids ? <Navigate to="/" replace /> : children
 
 function Header() {
-  const { progress, mode, setMode, kids } = useProgress(), { user, logout } = useAuth()
+  const { progress, mode, setMode, kids } = useProgress(), { user, logout } = useAuth(), box = useRef(null), { pathname } = useLocation()
+  const tabs = NAV.filter(n => fits(n[3], kids)), inMore = !['practice', 'play', 'arcade', 'lesson', 'level', ''].includes(pathname.split('/')[1])
   return (
     <header className="top">
       <Link to="/" className="logo"><Logo face={kids} /><span><small>בית הספר</small> לשחמט</span></Link>
       <div className="worlds" role="group" aria-label="בחירת מסלול">{WORLDS.map(([id, t]) => <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{t}</button>)}</div>
       <div className="me"><SoundButton /><Link to="/journey" className="stars" aria-label={`הדרך שלי, ${progress.stars} כוכבים`}><Star />{progress.stars}</Link>{user ? <button className="link" onClick={logout}>יציאה</button> : <Link to="/auth" className="link">כניסה</Link>}</div>
-      <nav aria-label="ראשי">{NAV.filter(n => kids ? !n[3] : !n[5]).map(([to, t, p, , more]) => <NavLink key={to} to={to} end={to === '/'} className={more && !kids ? 'more' : ''}><Piece type={p} color={mode === "adults" ? "w" : "b"} />{t}</NavLink>)}</nav>
+      <nav aria-label="ראשי">{tabs.map(([to, name, p, , full], i) => <NavLink key={to} to={to} end={to === '/'} aria-label={full} className={i > 3 ? 'more' : ''}><Piece type={p} color={mode === 'adults' ? 'w' : 'b'} /><span>{name}</span></NavLink>)}<button className={`all ${inMore ? 'here' : ''}`} aria-haspopup="dialog" onClick={() => box.current.showModal()}><i aria-hidden="true" /><span>עוד</span></button></nav>
+      <dialog ref={box} className="drawer" aria-label="כל האתר" onClick={e => { if (e.target === box.current || e.target.closest('a')) box.current.close() }}><div><header><b>כל האתר</b><button className="btn alt" onClick={() => box.current.close()}>סגירה</button></header><SiteMap /></div></dialog>
     </header>
   )
 }
@@ -91,6 +102,6 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
     {kids && <Buddy />}
-    <footer><nav aria-label="עוד באתר">{!kids && <><Link to="/famous-games">משחקים מפורסמים</Link><Link to="/secrets">טריקים</Link></>}<Link to="/values">ערכים</Link><Link to="/glossary">מילון</Link><Link to="/friend">משחק מול חבר</Link><Link to="/diary">היומן שלי</Link><Link to="/worksheets">דפי עבודה</Link><Link to="/parents">להורים ולבתי ספר</Link></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
+    <footer><nav aria-label="כל האתר"><SiteMap /></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
   </>
 }
