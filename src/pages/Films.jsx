@@ -5,6 +5,9 @@ import { ReadAloud } from '../components/Alive.jsx'
 import Board from '../components/Board.jsx'
 import Piece from '../components/Piece.jsx'
 import { FILMS, step } from '../data/films.js'
+import { proFilm } from '../data/pro.js'
+
+const PRO_FILMS = FILMS.map(proFilm)
 import { useProgress } from '../lib/progress.jsx'
 import { play } from '../lib/sound.js'
 
@@ -23,7 +26,7 @@ function Film({ film, onEnd }) {
       <div className="track">{list.map((x, i) => <button key={i} aria-label={`קטע ${i + 1}: ${x.text}`} aria-current={i === n ? 'step' : undefined} className={i < n ? 'past' : ''} onClick={() => go(i, true)}><i style={i === n && on ? { animationDuration: length(x) + 'ms' } : undefined} /></button>)}</div><ReadAloud text={s.text} /></div></div>
 }
 export default function Films() {
-  const { kids, progress, watchFilm } = useProgress(), list = FILMS.filter(f => !kids || f.kids), [id, setId] = useState(list[0].id), film = list.find(f => f.id === id) || list[0], seen = progress.watchedFilms
+  const { kids, mode, progress, watchFilm } = useProgress(), list = (mode === 'adults' ? PRO_FILMS : FILMS).filter(f => !kids || f.kids), [id, setId] = useState(list[0].id), film = list.find(f => f.id === id) || list[0], seen = progress.watchedFilms
   return <div className="page"><header className="head"><h1>{kids ? 'סרטונים' : 'סרטוני הסבר'}</h1><p>אפשר לסובב את הלוח באצבע או בעכבר</p></header>
     <div className="cinema"><div><h2 className="film-title">{film.title}</h2><Film film={film} onEnd={() => watchFilm(film.id)} /></div>
       <ol className="reel">{list.map(f => <li key={f.id}><button aria-pressed={f === film} onClick={() => setId(f.id)}><Piece type={f.piece} color={f === film ? 'w' : 'b'} /><span><b>{f.title}</b><small>{seen.includes(f.id) ? 'נצפה' : `${f.scenes.length} קטעים`}</small></span></button></li>)}</ol></div></div>

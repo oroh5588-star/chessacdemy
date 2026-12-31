@@ -4,12 +4,13 @@ import { writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs'
 import { FILMS } from '../src/data/films.js'
 import { LESSONS } from '../src/data/lessons.js'
 import { KIDS } from '../src/data/kids.js'
+import { proFilm } from '../src/data/pro.js'
 import { LEVELS } from '../src/data/levels.js'
 import { plain, voiceId } from '../src/lib/voice.js'
 
 const VOICE = process.env.VOICE || 'he-IL-Chirp3-HD-Charon', API = process.env.TTS_URL || 'https://texttospeech.googleapis.com/v1/text:synthesize', LIMIT = 200000
 const dir = new URL('../public/voice/', import.meta.url), texts = new Map(), add = t => t && texts.set(voiceId(t), plain(t))
-for (const f of FILMS) for (const s of f.scenes) add(s.text)
+for (const f of [...FILMS, ...FILMS.map(proFilm)]) for (const s of f.scenes) add(s.text)
 const adult = new Set(LEVELS.filter(l => l.adult).map(l => l.id))
 for (const [level, list] of Object.entries(LESSONS)) if (!adult.has(level)) for (const l of list) l.content.forEach((s, i) => add(KIDS[l.id]?.[i] || s.text))
 const todo = [...texts].filter(([id]) => !existsSync(new URL(id + '.mp3', dir))), chars = todo.reduce((n, [, t]) => n + t.length, 0)

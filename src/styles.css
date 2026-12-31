@@ -207,6 +207,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 22px}footer a{min-height:44px;displ
 [data-world=kids] footer{padding-left:max(5vw,150px)}
 .land a:hover .disc .pc{animation:jump .7s}.land li:nth-child(odd) .disc .pc{animation:breathe 2.6s ease-in-out infinite}.land li:nth-child(even) .disc .pc{animation:breathe 3.1s -1s ease-in-out infinite}
 [data-world=kids] .more-row a:nth-child(1){background:#ffe27a}[data-world=kids] .more-row a:nth-child(2){background:#ffc2b4}[data-world=kids] .more-row a:nth-child(3){background:#c4e6ff}[data-world=kids] .more-row a:nth-child(4){background:#d9f5c4}[data-world=kids] .more-row a:nth-child(5){background:#e5d3ff}[data-world=kids] .more-row .pc{animation:breathe 2.8s ease-in-out infinite}
+:is(.map,.shelf,.index)>h2:first-child{font-size:clamp(38px,4.4vw,62px);line-height:1.05}.map>h2:first-child{text-align:center;margin-bottom:18px}
 /* כניסה בגלילה */
 @supports(animation-timeline:view()){.more-row a,.land li,.index li,.tips article,.creed article,.dayboard,.values li{animation:enter2 both;animation-timeline:view();animation-range:entry 0 entry 45%}@keyframes enter2{from{opacity:.3;translate:0 46px}}.land li{animation-name:enter3}@keyframes enter3{from{opacity:.3;scale:.5}}}
 

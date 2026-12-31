@@ -18,7 +18,7 @@ const day = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYe
 export const dailyPuzzle = () => PUZZLES[day() % PUZZLES.length]
 export default function Home() {
   const { mode, kids, progress } = useProgress(), { open } = useAuth(), { levelId } = useParams()
-  const level = levelsFor(kids).find(l => l.id === levelId) || LEVELS[0], lessons = lessonsOf(level.id)
+  const level = levelsFor(kids).find(l => l.id === levelId) || LEVELS[0], lessons = lessonsOf(level.id, mode)
   const done = id => progress.completedLessons.includes(id), next = lessons.find(l => !done(l.id)) || lessons[0]
   const p = { level, lessons, done, next, mode, locked: level.locked && !open, text: MODES[mode] }
   return kids ? <Kids {...p} /> : mode === 'teens' ? <Teens {...p} /> : <Adults {...p} />
@@ -69,7 +69,7 @@ function Kids({ level, lessons, done, next, text }) {
       <Balloons /><Butterflies />
       <div className="hello"><h1>{text.title}</h1><p>{text.subtitle}</p><Link className="btn" to={`/lesson/${level.id}/${next.id}`}>{lessons.some(l => done(l.id)) ? 'ממשיכים בדרך' : 'יוצאים לדרך'}</Link></div>
     </section>
-    <section className="map"><More kids />
+    <section className="map"><h2>השיעורים</h2>
       <Levels level={level} />
       <div className="land" style={{ aspectRatio: `${W}/${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
@@ -80,6 +80,7 @@ function Kids({ level, lessons, done, next, text }) {
           <Link to={`/lesson/${level.id}/${l.id}`} className={done(l.id) ? 'done' : l.id === next.id ? 'now' : ''}><span className="disc"><Piece type={pieceOf(l.id)} />{done(l.id) && <Star />}</span><b>{l.title}</b></Link></li>)}</ol>
         <Walker key={level.id} spots={spots} goal={lessons.indexOf(next)} W={W} H={H} />
       </div>
+      <More kids />
     </section>
     <Tips text={text} title="הכירו את החברים על הלוח" />
   </div>
@@ -117,11 +118,11 @@ function Teens({ level, lessons, done, next, locked, text }) {
       <div className="say"><h1>{text.title}</h1><p className="deck">{text.subtitle}</p><div className="row"><Link className="btn" to={`/lesson/${level.id}/${next.id}`}>{lessons.some(l => done(l.id)) ? 'המשך: ' + next.title : 'מתחילים ללמוד'}</Link><Link className="btn alt" to="/play">משחק נגד המחשב</Link></div></div>
       <Hero3D className="ridge" side={0.2} dist={16.5} wide={1.36} moves={movesOf('reti-tartakower')} />
     </section>
-    <More />
-    <section className="study"><Daily /></section>
     <section className="shelf"><h2>השיעורים</h2><Levels level={level} />
       <ol key={level.id}>{lessons.map((l, i) => <li key={l.id} style={{ '--i': i }}><Link to={`/lesson/${level.id}/${l.id}`} className={done(l.id) ? 'done' : ''}><Tile l={l} /><span className="cap"><b>{l.title}</b><small>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `${l.content.length} שלבים`}</small></span></Link></li>)}</ol>
     </section>
+    <More />
+    <section className="study"><Daily /></section>
     <Tips text={text} title="שלושה דברים שמנצחים משחקים" />
   </div>
 }
@@ -136,11 +137,11 @@ function Adults({ level, lessons, done, next, locked, text }) {
       <Hero3D className="still" side={0.23} tilt={0.5} dist={16.6} wide={1.36} moves={game.moves.map(m => m.san)} />
       <div className="now-playing"><p>על הלוח: <b>{game.title}</b>, {game.year}</p><button className="link" onClick={() => setGame(GAMES[(GAMES.indexOf(game) + 1) % GAMES.length])}>משחק אחר</button></div>
     </section>
-    <More />
-    <section className="study"><Daily /></section>
     <section className="index"><h2>השיעורים</h2><Levels level={level} />
       <ol>{lessons.map(l => <li key={l.id}><Link to={`/lesson/${level.id}/${l.id}`}><Piece type={pieceOf(l.id)} /><b>{l.title}</b><span>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `${l.content.length} שלבים`}</span></Link></li>)}</ol>
     </section>
+    <More />
+    <section className="study"><Daily /></section>
     <section className="creed"><h2>שלושה עקרונות לכל משחק</h2><div>{text.tips.map(t => <article key={t.id}><h3>{t.title}</h3><p>{t.extraDetails}</p><p className="tip">{t.tip}</p></article>)}</div></section>
   </div>
 }

@@ -16,8 +16,8 @@ export function Marks({ h }) {
   return <p className="key">{h.from && <span className="k-from">הכלי</span>}{h.to && <span className="k-to">לאן הוא הולך</span>}{h.threat && <span className="k-threat">איום</span>}{h.note && ![h.from, h.to, h.to2].includes(h.note) && <span className="k-note">שימו לב</span>}</p>
 }
 export default function Lesson() {
-  const { levelId, lessonId } = useParams(), { kids, progress, completeLesson } = useProgress()
-  const level = LEVELS.find(l => l.id === levelId), list = lessonsOf(levelId), i = list.findIndex(l => l.id === lessonId), lesson = list[i]
+  const { levelId, lessonId } = useParams(), { kids, mode, progress, completeLesson } = useProgress()
+  const level = LEVELS.find(l => l.id === levelId), list = lessonsOf(levelId, mode), i = list.findIndex(l => l.id === lessonId), lesson = list[i]
   const [n, setN] = useState(0)
   useEffect(() => setN(0), [lessonId])
   if (!lesson || (kids && level.adult)) return <Navigate to="/" replace />
