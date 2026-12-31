@@ -11,10 +11,19 @@ import { FILMS, step } from '../src/data/films.js'
 import { ENDGAMES } from '../src/data/values.js'
 import { TRAPS } from '../src/data/traps.js'
 import { PRO } from '../src/data/pro.js'
+import { hunts, solve, danger } from '../src/lib/hunt.js'
+import { PLANS } from '../src/data/plans.js'
 let bad = 0
 const fail = (...a) => { bad++; console.log('✗', ...a) }
 for (const f of FILMS) { const c = new Chess(); try { for (const s of f.scenes) { if (s.set) c.load(s.set, { skipValidation: true }); if (s.move) { const m = step(c, s.move); if (m.san !== s.move) fail('סרט', f.id, 'כתיב', m.san) } } } catch (e) { fail('סרט', f.id, e.message) } }
 for (const [set, items, parts] of [[PRO.FILM, FILMS, f => f.scenes], [PRO.LESSON, Object.values(LESSONS).flat(), l => l.content]]) for (const [id, t] of Object.entries(set)) { const x = items.find(i => i.id === id); if (!x) fail('נוסח מבוגרים', id, 'לא קיים'); else if (t.length > 1 && t.length !== parts(x).length + 1) fail('נוסח מבוגרים', id, t.length - 1, 'מתוך', parts(x).length) }
+for (const l of Object.values(LESSONS).flat()) {
+  const p = PLANS[l.id]; if (!p) { fail('מערך שיעור חסר', l.id); continue }
+  const at = (fen, u) => { const c = new Chess(fen); c.move({ from: u.slice(0, 2), to: u.slice(2, 4) }); return c }
+  try { p.do[2].split(' ').forEach(u => at(p.do[0], u)); at(p.slip[0], p.slip[1]) } catch (e) { fail('מערך שיעור', l.id, e.message) }
+  if (p.do.length !== 5 || p.slip.length !== 3 || p.quiz[1].length !== 3 || p.yes.length !== 3 || p.sum.length !== 3 || !p.goal) fail('מערך שיעור לא שלם', l.id)
+}
+for (const l of hunts()) if (solve(l) !== l.best || danger(l).some(s => s === l.from || l.stars.includes(s)) || new Set([l.from, ...l.stars, ...l.walls]).size !== 1 + l.stars.length + l.walls.length) fail('ציד הכוכבים', l.id)
 for (const e of ENDGAMES) try { new Chess(e.fen) } catch (x) { fail('סיום', e.id, x.message) }
 for (const p of PUZZLES) {
   if (p.id > 100) { try { const c = new Chess(p.fen); for (const m of p.solution) c.move(m); if (!c.isCheckmate() || c.history().join() !== p.solution.join()) fail('חידה', p.id) } catch (e) { fail('חידה', p.id, e.message) } continue }

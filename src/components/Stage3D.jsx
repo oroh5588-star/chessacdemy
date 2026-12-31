@@ -11,7 +11,7 @@ export function useWorld(options, ready) {
     let off = false, stop; setOk(null)
     import('../three/world.js').then(({ World }) => {
       if (off) return
-      world.current = new World(box.current, mode, { ...o.current, onPoke: t => o.current.onPoke?.(t) }); setOk(true); stop = ready?.(world.current)
+      world.current = new World(box.current, mode, { ...o.current, onPoke: t => o.current.onPoke?.(t), onSquare: o.current.onSquare && (s => o.current.onSquare(s)) }); setOk(true); stop = ready?.(world.current)
     }).catch(() => { if (!off) setOk(false) })
     return () => { off = true; stop?.(); world.current?.end(); world.current = null }
   }, [mode])

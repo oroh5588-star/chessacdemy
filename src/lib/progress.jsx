@@ -11,7 +11,7 @@ function load() {
   // בגרסה הקודמת עמוד הבית ועמוד הרמה שמרו התקדמות בשני מקומות נפרדים. כאן הם מתאחדים.
   const lessons = new Set(arr(p.completedLessons))
   for (const [k, done] of Object.entries(old || {})) if (done) lessons.add(k.split('::')[1])
-  return { completedLessons: [...lessons].filter(Boolean), solvedPuzzles: arr(p.solvedPuzzles), completedOpenings: arr(p.completedOpenings), watchedFilms: arr(p.watchedFilms), wonEndgames: arr(p.wonEndgames), stars: Math.max(+p.stars || 0, lessons.size + arr(p.solvedPuzzles).length * 2) }
+  return { completedLessons: [...lessons].filter(Boolean), solvedPuzzles: arr(p.solvedPuzzles), completedOpenings: arr(p.completedOpenings), watchedFilms: arr(p.watchedFilms), wonEndgames: arr(p.wonEndgames), hunts: arr(p.hunts), stars: Math.max(+p.stars || 0, lessons.size + arr(p.solvedPuzzles).length * 2) }
 }
 function loadMode() { try { const m = localStorage.getItem(MODE); if (['kids', 'teens', 'adults'].includes(m)) return m } catch { /* אין אחסון */ } return 'teens' }
 
@@ -24,6 +24,6 @@ export function ProgressProvider({ children }) {
   const add = (field, id, stars) => setProgress(p => p[field].includes(id) ? p : { ...p, [field]: [...p[field], id], stars: p.stars + stars })
   return <Ctx.Provider value={{
     progress, mode, setMode, kids: mode === 'kids',
-    completeLesson: id => add('completedLessons', id, 1), solvePuzzle: id => add('solvedPuzzles', id, 2), completeOpening: id => add('completedOpenings', id, 2), watchFilm: id => add('watchedFilms', id, 1), winEndgame: id => add('wonEndgames', id, 3)
+    completeLesson: id => add('completedLessons', id, 1), solvePuzzle: id => add('solvedPuzzles', id, 2), completeOpening: id => add('completedOpenings', id, 2), watchFilm: id => add('watchedFilms', id, 1), winEndgame: id => add('wonEndgames', id, 3), winHunt: id => add('hunts', id, 1)
   }}>{children}</Ctx.Provider>
 }

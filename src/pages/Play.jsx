@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import Board from '../components/Board.jsx'
+import Board3D from '../components/Board3D.jsx'
 import Piece from '../components/Piece.jsx'
 import Review from '../components/Review.jsx'
 import { useEngine } from '../lib/useEngine.js'
@@ -8,15 +10,19 @@ import { read, useProgress, write } from '../lib/progress.jsx'
 import { Burst } from '../components/Alive.jsx'
 import { play } from '../lib/sound.js'
 
+export const VIEW = 'chess-academy-view'
 const KEY = 'chess-academy-game', VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 }, ORDER = 'qrbnp'
 const LEVELS = [['easy', 'קל'], ['medium', 'בינוני'], ['hard', 'קשה'], ['grandmaster', 'רב-אומן'], ['friend', 'חבר לידי']]
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const fresh = (level, side, mins) => ({ level, side, mins, moves: [], time: mins ? { w: mins * 60, b: mins * 60 } : null, over: null })
 
+// תלת־ממד הוא ברירת המחדל במסך רחב. בטלפון ובמצב של פחות תנועה מתחילים בלוח הרגיל
+export const first = () => read(VIEW, matchMedia('(min-width:760px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches ? '3d' : '2d')
 export default function Play() {
   const { kids } = useProgress(), think = useEngine()
   const [g, setG] = useState(() => { const s = read(KEY, null); return s?.moves && s.side ? s : fresh(kids ? 'easy' : 'medium', 'w', 0) })
   const [busy, setBusy] = useState(false), [hint, setHint] = useState(null), [flip, setFlip] = useState(false), [setup, setSetup] = useState(null), [rev, setRev] = useState(false), run = useRef(0)
+  const [view, setView] = useState(first), Table = view === '3d' ? Board3D : Board, show = v => { setView(v); write(VIEW, v) }
   const c = useMemo(() => { const x = new Chess(); try { for (const m of g.moves) x.move(m) } catch { /* משחק שמור פגום */ } return x }, [g.moves])
   const hist = useMemo(() => c.history({ verbose: true }), [c]), turn = c.turn(), duo = g.level === 'friend', mine = duo || turn === g.side, ended = g.over || c.isGameOver()
   useEffect(() => write(KEY, g), [g])
@@ -52,8 +58,9 @@ export default function Play() {
   const l = hist.at(-1), who = (col, name) => <div className="player"><b>{name}</b><span className="taken">{taken(col === 'w' ? 'b' : 'w')}</span>{g.time && <time className={turn === col && !ended ? 'live' : ''}>{clock(g.time[col])}</time>}</div>
   const s = setup
   return <div className="page"><header className="head"><h1>{duo ? 'משחק לשניים' : kids ? 'משחקים נגד המחשב' : 'נגד המחשב'}</h1><p>{duo ? 'משחקים בתורות, על אותו מסך.' : `רמה: ${LEVELS.find(x => x[0] === g.level)[1]}. אתם ${g.side === 'w' ? 'לבן' : 'שחור'}.`}</p></header>
-    <div className="split play"><div className="stage">{who(other, duo ? colour(other) : 'המחשב')}
-      <Board fen={c.fen()} side={flip ? other : g.side} canMove={ended || !mine ? null : duo ? turn : g.side} onMove={(from, to, promotion) => push({ from, to, promotion })} last={l} marks={hint?.from ? { from: hint.from, to: hint.to } : null} />
+    <div className="tabs view" role="group" aria-label="תצוגת הלוח"><button aria-pressed={view === '3d'} onClick={() => show('3d')}>לוח תלת־ממדי</button><button aria-pressed={view === '2d'} onClick={() => show('2d')}>לוח רגיל</button><Link to="/friend">מול חבר, בקישור</Link></div>
+    <div className={'split play ' + (view === '3d' ? 'deep' : '')}><div className="stage">{who(other, duo ? colour(other) : 'המחשב')}
+      <Table fen={c.fen()} side={flip ? other : g.side} canMove={ended || !mine ? null : duo ? turn : g.side} onMove={(from, to, promotion) => push({ from, to, promotion })} last={l} marks={hint?.from ? { from: hint.from, to: hint.to } : null} />
       <Burst on={duo ? !!win : win === g.side} />{who(g.side, duo ? colour(g.side) : 'אתם')}</div>
       <div className="panel">
         {s ? <form onSubmit={e => { e.preventDefault(); start(s) }}><h2>משחק חדש</h2>
@@ -61,7 +68,7 @@ export default function Play() {
           <div className="row"><button className="btn">מתחילים</button>{<button type="button" className="btn alt" onClick={() => setSetup(null)}>ביטול</button>}</div></form>
           : <><p className={'status ' + (ended ? 'end' : '')} role="status">{status}{score !== 0 && <small>{duo ? `יתרון ל${score > 0 === (g.side === 'w') ? 'לבן' : 'שחור'}: ${Math.abs(score)}` : score > 0 ? `יתרון שלכם: ${score}` : `יתרון למחשב: ${-score}`}</small>}</p>
             <div className="row"><button className="btn" onClick={() => setSetup({ level: g.level, side: 'w', mins: g.mins || 0 })}>משחק חדש</button><button className="btn alt" disabled={hist.length < (duo || g.side === 'w' ? 1 : 2) || (!mine && !ended)} onClick={back}>ביטול מהלך</button><button className="btn alt" disabled={ended || !mine || hint === 'wait'} onClick={ask}>{hint === 'wait' ? 'חושב' : 'רמז'}</button></div>
-            <div className="moves" tabIndex="0" aria-label="רשימת המהלכים">{hist.length ? <ol dir="ltr">{hist.filter((_, i) => i % 2 === 0).map((m, i) => <li key={i}><i>{i + 1}.</i><span>{m.san}</span><span>{hist[i * 2 + 1]?.san}</span></li>)}</ol> : <p>המהלכים יירשמו כאן. לחצו על כלי, ואז על אחת הנקודות.</p>}</div>
+            <div className="moves" tabIndex="0" aria-label="רשימת המהלכים">{hist.length ? <ol dir="ltr">{hist.filter((_, i) => i % 2 === 0).map((m, i) => <li key={i}><i>{i + 1}.</i><span>{m.san}</span><span>{hist[i * 2 + 1]?.san}</span></li>)}</ol> : <p>המהלכים יירשמו כאן. לחצו על כלי, ואז על אחת הנקודות.{view === '3d' && ' גררו את הלוח כדי לסובב אותו.'}</p>}</div>
             <p className="small"><button className="link" onClick={() => setFlip(!flip)}>היפוך לוח</button>{!ended && !!hist.length && <button className="link" onClick={() => setG({ ...g, over: { win: duo ? (turn === 'w' ? 'b' : 'w') : other, why: duo ? colour(turn) + ' נכנע' : 'נכנעתם' } })}>כניעה</button>}</p></>}
       </div></div>
     {ended && !duo && hist.length > 5 && (rev ? <Review key={g.moves.length} moves={g.moves} side={g.side} think={think} /> : <p><button className="btn" onClick={() => setRev(true)}>מה אפשר ללמוד מהמשחק הזה?</button></p>)}</div>

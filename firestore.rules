@@ -1,0 +1,20 @@
+// chess-academy friend games
+// משחק מול חבר: מי שיש לו את הקישור יכול לשחק. אין רשימת משחקים, ואין במשחק שמות או פרטים אישיים.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /games/{id} {
+      function old() { return resource.data; }
+      function now() { return request.resource.data; }
+      allow get: if true;
+      allow create: if request.auth != null && id.size() >= 20 && now().keys().hasOnly(['moves', 'host', 'joined', 'over', 'at'])
+        && now().moves == [] && now().host in ['w', 'b'] && now().joined == false && now().over == null && now().at == request.time;
+      allow update: if old().over == null && now().keys().hasOnly(['moves', 'host', 'joined', 'over', 'at']) && now().host == old().host && now().at == request.time && (
+        (!old().joined && now().joined == true && now().moves == old().moves && now().over == null)
+        || (old().joined && now().joined == true && now().over == null && now().moves.size() == old().moves.size() + 1 && now().moves.size() <= 600
+          && (old().moves.size() == 0 || now().moves[0:old().moves.size()] == old().moves)
+          && now().moves[now().moves.size() - 1] is string && now().moves[now().moves.size() - 1].size() <= 8)
+        || (old().joined && now().joined == true && now().moves == old().moves && now().over in ['w', 'b']));
+    }
+  }
+}

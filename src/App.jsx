@@ -2,6 +2,10 @@ import { useEffect } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Journey from './pages/Journey.jsx'
 import Films from './pages/Films.jsx'
+import Hunt from './pages/Hunt.jsx'
+import Friend from './pages/Friend.jsx'
+import Placement from './pages/Placement.jsx'
+import Parents from './pages/Parents.jsx'
 import Rush from './pages/Rush.jsx'
 import Endgames from './pages/Endgames.jsx'
 import Values, { Glossary } from './pages/Values.jsx'
@@ -20,7 +24,7 @@ import Games from './pages/Games.jsx'
 import Secrets from './pages/Secrets.jsx'
 import Auth, { Gate } from './pages/Auth.jsx'
 
-const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'משחקי מופת', 'q', 1, 1], ['/secrets', 'טריקים', 'b', 1, 1], ['/values', 'ערכים', 'k', 0, 1]]
+const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/secrets', 'טריקים', 'b', 1, 1], ['/values', 'ערכים', 'k', 0, 1]]
 export const WORLDS = [['kids', 'ילדים'], ['teens', 'נוער'], ['adults', 'מבוגרים']]
 const Adult = ({ children }) => useProgress().kids ? <Navigate to="/" replace /> : children
 
@@ -54,6 +58,11 @@ export default function App() {
       <Route path="/journey" element={<Journey />} />
       <Route path="/films" element={<Films />} />
       <Route path="/rush" element={<Rush />} />
+      <Route path="/friend" element={<Friend />} />
+      <Route path="/friend/:id" element={<Friend />} />
+      <Route path="/level-test" element={<Placement />} />
+      <Route path="/parents" element={<Parents />} />
+      <Route path="/stars" element={<Hunt />} />
       <Route path="/endgames" element={<Endgames />} />
       <Route path="/values" element={<Values />} />
       <Route path="/glossary" element={<Glossary />} />
@@ -65,6 +74,6 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
     {kids && <Buddy />}
-    <footer><nav aria-label="עוד באתר">{!kids && <><Link to="/famous-games">משחקי מופת</Link><Link to="/secrets">טריקים</Link></>}<Link to="/values">ערכים</Link><Link to="/glossary">מילון</Link></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
+    <footer><nav aria-label="עוד באתר">{!kids && <><Link to="/famous-games">משחקים מפורסמים</Link><Link to="/secrets">טריקים</Link></>}<Link to="/values">ערכים</Link><Link to="/glossary">מילון</Link><Link to="/friend">משחק מול חבר</Link><Link to="/parents">להורים ולבתי ספר</Link></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
   </>
 }

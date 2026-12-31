@@ -20,7 +20,7 @@ export function Balloons() {
 export const Butterflies = () => <div className="flies" aria-hidden="true">{['#ff7ab8', '#ffb21e', '#8a5cf0'].map((c, i) => <span key={c} className={'fly' + i} onPointerDown={() => play('star')}><svg viewBox="0 0 40 30" fill={c}><g className="wing"><path d="M20 15C8-4-2 6 4 14c-6 8 6 18 16 1z" /></g><g className="wing r"><path d="M20 15C32-4 42 6 36 14c6 8-6 18-16 1z" /></g><path d="M20 8v14" stroke="#1d2b53" strokeWidth="3" strokeLinecap="round" /></svg></span>)}</div>
 
 // הפרש המלווה: מגיב להצלחות ולטעויות, ומציע מה לעשות
-const HI = { '/practice': 'חפשו את המהלך הטוב ביותר!', '/rush': 'מהר מהר! כמה מטים תמצאו?', '/films': 'סובבו את הלוח עם האצבע!', '/play': 'בהצלחה! אני בעדכם.', '/endgames': 'קרבו את המלך שלכם. הוא עוזר!', '/values': 'איזה ערך תנסו היום?', '/journey': 'איזה יופי של דרך עשיתם!' }
+const HI = { '/stars': 'בואו נאסוף את כל הכוכבים!', '/practice': 'חפשו את המהלך הטוב ביותר!', '/rush': 'מהר מהר! כמה מטים תמצאו?', '/films': 'סובבו את הלוח עם האצבע!', '/play': 'בהצלחה! אני בעדכם.', '/endgames': 'קרבו את המלך שלכם. הוא עוזר!', '/values': 'איזה ערך תנסו היום?', '/journey': 'איזה יופי של דרך עשיתם!' }
 const GOOD = ['כל הכבוד!', 'איזה מהלך!', 'וואו, מצוין!', 'אלופים!'], BAD = ['כמעט! נסו שוב.', 'לא נורא. מנסים עוד פעם.', 'רמז: הסתכלו על כל הלוח.'], TAP = ['הופ! אני קופץ גבוה!', 'דגדוג!', 'אני הפרש. ומי אתם?', 'יאללה, משחקים!']
 const pick = a => a[Math.floor(Math.random() * a.length)]
 export function Buddy() {
