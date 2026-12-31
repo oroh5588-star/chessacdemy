@@ -1,9 +1,10 @@
-// הסמל: צריח ("בית") שעומד על ספר פתוח. אצל הילדים יש לו פנים.
+// הסמל: מלך שחמט שגופו נפתח לדפי ספר. אצל הילדים יש לו פנים.
 export default function Logo({ face }) {
-  return <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
-    <path className="m-rook" d="M15 5h9v6h4V5h8v6h4V5h9v14a3 3 0 01-1 2.2L43 26l2.6 19.5Q38 45 32 49.5 26 45 18.4 45.5L21 26l-5-4.8A3 3 0 0115 19z" />
-    {face ? <g className="m-face"><circle cx="27.5" cy="30" r="2.4" /><circle cx="36.5" cy="30" r="2.4" /><path d="M27 36q5 5 10 0" fill="none" strokeWidth="2.6" strokeLinecap="round" /></g>
-      : <path className="m-door" d="M27.5 47v-9a4.5 4.5 0 019 0v9Q34 48 32 49.5 30 48 27.5 47z" />}
-    <path className="m-book" d="M30.5 54.5Q20 46.5 3 49v10q17-2.5 27.5 4zM33.5 54.5Q44 46.5 61 49v10q-17-2.5-27.5 4z" />
+  return <svg className="mark" viewBox="0 0 96 96" aria-hidden="true">
+    <g className="m-top"><circle className="m-gold" cx="48" cy="7" r="5" /><path className="m-gold" d="M26 17.5C34.5 21.5 42 19.5 48 14 54 19.5 61.5 21.5 70 17.500L62.5 39h-29z" />
+      {face && <g className="m-face"><circle cx="42" cy="26.5" r="2.7" /><circle cx="54" cy="26.5" r="2.7" /><path d="M42.5 32q5.5 4.5 11 0" fill="none" strokeWidth="2.8" strokeLinecap="round" /></g>}</g>
+    <rect className="m-body" x="31" y="42" width="34" height="5.5" rx="2.75" />
+    <path className="m-body" d="M46.2 50.500H38C37.5 62 29 70.5 11 73.5 27 73.5 39.5 77 46.2 85zM49.8 50.500H58C58.5 62 67 70.5 85 73.5 69 73.5 56.5 77 49.8 85z" />
+    <path className="m-cover" d="M8 80.500C26 79.5 40 83 48 92 56 83 70 79.5 88 80.5" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 }
