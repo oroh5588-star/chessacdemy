@@ -18,5 +18,5 @@ export default function Parents() {
       <section><h2>מפגש בכיתה, 45 דקות</h2><p>עשר דקות להסבר על המסך, עשר לתרגיל ולבוחן יחד, עשרים למשחק בזוגות, וחמש לחידת היום.</p></section>
       <section><h2>שלוש דרכים ללמוד</h2><p>לילדים יש מפה, דמויות והקראה. לנוער שיעורים קצרים. למבוגרים ניסוח מקצועי ורמת מומחה.</p></section>
       <section><h2>בטיחות</h2><p>במשחק מול חבר אין צ׳אט ואין שמות. נכנסים אליו רק דרך קישור ששולחים לחבר. באתר אין פרסומות.</p></section></div>
-    <p><Link className="btn" to="/level-test">למבחן התאמת הרמה</Link></p></div>
+    <p><Link className="btn alt" to="/worksheets">דפי עבודה להדפסה</Link> <Link className="btn" to="/level-test">למבחן התאמת הרמה</Link></p></div>
 }

@@ -147,7 +147,7 @@ export class Position {
 const TT = 1 << 18
 class Stop extends Error {}
 
-export function search(fen, { depth = 4, ms = 2000, seen = [] } = {}) {
+export function search(fen, { depth = 4, ms = 2000, seen = [], all = false } = {}) {
   const pos = new Position(fen), end = Date.now() + ms
   const k1 = new Int32Array(TT), kd = new Int16Array(TT), kv = new Int32Array(TT), kf = new Int8Array(TT), km = new Int32Array(TT)
   const killers = [], hist = new Int32Array(1 << 14)
@@ -214,7 +214,7 @@ export function search(fen, { depth = 4, ms = 2000, seen = [] } = {}) {
       try {
         for (const r of roots) {
           pos.make(r.m); let v
-          try { v = a === -Infinity ? -walk(d - 1, -Infinity, Infinity, 1) : -walk(d - 1, -a - 1, -a, 1); if (a !== -Infinity && v > a) v = -walk(d - 1, -Infinity, -a, 1) } finally { pos.undo(r.m) }
+          try { v = all || a === -Infinity ? -walk(d - 1, -Infinity, Infinity, 1) : -walk(d - 1, -a - 1, -a, 1); if (!all && a !== -Infinity && v > a) v = -walk(d - 1, -Infinity, -a, 1) } finally { pos.undo(r.m) }
           next.push({ m: r.m, v }); if (v > a) a = v
         }
       } finally { line.pop() }
@@ -222,6 +222,7 @@ export function search(fen, { depth = 4, ms = 2000, seen = [] } = {}) {
       if (Math.abs(roots[0].v) > MATE - 200) break
     }
   } catch (e) { if (!(e instanceof Stop)) throw e }
+  if (all) return roots.map(({ m, v }) => ({ from: nameOf(m.f), to: nameOf(m.t), promotion: m.pr ? ' nbrq'[m.pr - 1] : undefined, score: v, piece: Math.abs(m.p), took: Math.abs(m.c), castle: m.fl > 2, check: (pos.make(m), (x => (pos.undo(m), x))(pos.inCheck())), up: (m.f >> 4) - (m.t >> 4) }))
   const { m, v } = roots[0]
   return { from: nameOf(m.f), to: nameOf(m.t), promotion: m.pr ? ' nbrq'[m.pr - 1] : undefined, score: v, depth: done, nodes }
 }
@@ -234,8 +235,24 @@ export const LEVELS = {
   grandmaster: { depth: 24, ms: 3000, slip: 0 }
 }
 
+// לכל יריב יש אופי: תוספת קטנה למהלכים שהוא אוהב. מט תמיד קודם לכול.
+export const STYLES = {
+  pawn: { depth: 2, ms: 500, slip: 0.16, like: m => m.piece === 1 ? 45 : 0 },
+  knight: { depth: 2, ms: 600, slip: 0.08, like: m => m.piece === 2 ? 60 : 0 },
+  queen: { depth: 3, ms: 900, slip: 0.05, like: m => m.took ? 70 : 0 },
+  bishop: { depth: 4, ms: 1100, slip: 0.02, like: (m, s) => (m.check ? 60 : 0) + (m.up * s > 0 && m.piece > 1 && m.piece < 6 ? 22 : 0) },
+  rook: { depth: 4, ms: 1400, slip: 0, like: (m, s) => (m.castle ? 90 : 0) + (m.took ? -25 : 0) + (m.up * s > 2 ? -20 : 0) + (m.piece === 6 && !m.castle ? -30 : 0) },
+  king: { depth: 8, ms: 2000, slip: 0, like: () => 0 }
+}
 export function think(fen, level = 'medium', seen = []) {
-  const o = LEVELS[level] || LEVELS.medium
+  const y = STYLES[level]
+  if (y && level !== 'king') {
+    const s = fen.split(' ')[1] === 'w' ? 1 : -1, l = search(fen, { depth: y.depth, ms: y.ms, seen, all: true }); if (!l) return null
+    if (Math.random() < y.slip && l[0].score < MATE - 200) return l[Math.floor(Math.random() * l.length)]
+    const val = m => m.score + (Math.abs(m.score) > MATE - 200 ? 0 : y.like(m, s) + Math.random() * 12)
+    return l.map(m => [val(m), m]).sort((a, b) => b[0] - a[0])[0][1]
+  }
+  const o = y || LEVELS[level] || LEVELS.medium
   if (Math.random() < o.slip) {
     const l = new Position(fen).legal(), m = l[Math.floor(Math.random() * l.length)]
     if (m) return { from: nameOf(m.f), to: nameOf(m.t), promotion: m.pr ? 'q' : undefined }

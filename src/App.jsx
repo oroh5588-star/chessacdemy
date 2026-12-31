@@ -9,6 +9,11 @@ import Parents from './pages/Parents.jsx'
 import Rush from './pages/Rush.jsx'
 import Endgames from './pages/Endgames.jsx'
 import Values, { Glossary } from './pages/Values.jsx'
+import Arcade from './pages/Arcade.jsx'
+import Diary from './pages/Diary.jsx'
+import Rivals from './pages/Rivals.jsx'
+import Sheets from './pages/Sheets.jsx'
+import Workshop, { Shared } from './pages/Workshop.jsx'
 import Stories from './pages/Stories.jsx'
 import Logo from './components/Logo.jsx'
 import Piece, { Star } from './components/Piece.jsx'
@@ -26,7 +31,7 @@ import Games from './pages/Games.jsx'
 import Secrets from './pages/Secrets.jsx'
 import Auth, { Gate } from './pages/Auth.jsx'
 
-const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/secrets', 'טריקים', 'b', 1, 1], ['/stories', 'סיפורים', 'b', 0, 0, 1], ['/values', 'ערכים', 'k', 0, 1]]
+const NAV = [['/', 'שיעורים', 'k'], ['/films', 'סרטונים', 'q'], ['/practice', 'אימון', 'n'], ['/play', 'משחק', 'r'], ['/openings', 'פתיחות', 'p', 1], ['/arcade', 'המגרש', 'p', 0, 1], ['/famous-games', 'משחקים מפורסמים', 'q', 1, 1], ['/stories', 'סיפורים', 'b', 0, 0, 1]]
 export const WORLDS = [['kids', 'ילדים'], ['teens', 'נוער'], ['adults', 'מבוגרים']]
 const Kids = ({ children }) => useProgress().kids ? children : <Navigate to="/" replace />
 const Adult = ({ children }) => useProgress().kids ? <Navigate to="/" replace /> : children
@@ -70,6 +75,13 @@ export default function App() {
       <Route path="/values" element={<Values />} />
       <Route path="/stories" element={<Kids><Stories /></Kids>} />
       <Route path="/stories/:id" element={<Kids><Stories /></Kids>} />
+      <Route path="/arcade" element={<Arcade />} />
+      <Route path="/arcade/:id" element={<Arcade />} />
+      <Route path="/rivals" element={<Rivals />} />
+      <Route path="/workshop" element={<Workshop />} />
+      <Route path="/puzzle/:code" element={<Shared />} />
+      <Route path="/diary" element={<Diary />} />
+      <Route path="/worksheets" element={<Sheets />} />
       <Route path="/glossary" element={<Glossary />} />
       <Route path="/play" element={<Play />} />
       <Route path="/openings" element={<Adult><Openings /></Adult>} />
@@ -79,6 +91,6 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></main>
     {kids && <Buddy />}
-    <footer><nav aria-label="עוד באתר">{!kids && <><Link to="/famous-games">משחקים מפורסמים</Link><Link to="/secrets">טריקים</Link></>}<Link to="/values">ערכים</Link><Link to="/glossary">מילון</Link><Link to="/friend">משחק מול חבר</Link><Link to="/parents">להורים ולבתי ספר</Link></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
+    <footer><nav aria-label="עוד באתר">{!kids && <><Link to="/famous-games">משחקים מפורסמים</Link><Link to="/secrets">טריקים</Link></>}<Link to="/values">ערכים</Link><Link to="/glossary">מילון</Link><Link to="/friend">משחק מול חבר</Link><Link to="/diary">היומן שלי</Link><Link to="/worksheets">דפי עבודה</Link><Link to="/parents">להורים ולבתי ספר</Link></nav><p>האתר נבנה ופותח על ידי אור אוחיון © כל הזכויות שמורות</p></footer>
   </>
 }

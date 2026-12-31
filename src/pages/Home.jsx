@@ -14,6 +14,7 @@ import { useAuth } from '../lib/auth.jsx'
 import { days, markDay, streak, today } from '../lib/habit.js'
 import { usePuzzle } from '../lib/usePuzzle.js'
 import { play } from '../lib/sound.js'
+import Missions from '../components/Missions.jsx'
 import { useProgress } from '../lib/progress.jsx'
 
 export const dailyPuzzle = () => PUZZLES[today() % PUZZLES.length]
@@ -82,6 +83,8 @@ function Kids({ level, lessons, done, next, text }) {
         <Walker key={level.id} spots={spots} goal={lessons.indexOf(next)} W={W} H={H} />
       </div>
       <Feature kids />
+      <Yard />
+      <Missions />
       <More kids />
     </section>
     <section className="study"><Daily /></section>
@@ -92,6 +95,7 @@ function Kids({ level, lessons, done, next, text }) {
 const movesOf = id => GAMES.find(g => g.id === id).moves.map(m => m.san)
 // המשחק המרכזי של כל עולם
 const Feature = ({ kids }) => <section className="feature"><Link to={kids ? '/stars' : '/play'}><div className="feature-men" aria-hidden="true">{(kids ? ['r', 'n', 'q'] : ['n', 'k', 'q']).map((p, i) => <Piece key={p} type={p} color={i === 1 ? 'b' : 'w'} />)}</div><div><h2>{kids ? 'ציד הכוכבים' : 'משחק על לוח חי'}</h2><p>{kids ? '30 שלבים! אספו כוכבים, עקפו קירות והיזהרו מהשומר.' : 'שחקו נגד המחשב בתלת־ממד. סובבו את הלוח, הזיזו כלים וראו את המלך נופל במט.'}</p><span className="btn">{kids ? 'יוצאים לציד' : 'למשחק'}</span></div></Link></section>
+const Yard = () => <section className="yard-band"><div><h2>המגרש</h2><p>משחקי לוח קצרים, יריבים עם אופי וסדנה שבה בונים חידות.</p><Link className="btn" to="/arcade">לכל המשחקים</Link></div><ul>{[['/rivals', 'n', 'היריבים'], ['/arcade/pawns', 'p', 'מלחמת רגלים'], ['/arcade/tour', 'n', 'מסע הפרש'], ['/arcade/memory', 'b', 'זיכרון'], ['/workshop', 'r', 'סדנת החידות'], ['/diary', 'k', 'היומן שלי']].map(([to, p, t]) => <li key={to}><Link to={to}><Piece type={p} /><b>{t}</b></Link></li>)}</ul></section>
 // הדרך לכל מה שיש באתר
 const More = ({ kids, adults = useProgress().mode === 'adults' }) => <section className="more-row">{[['/films', 'q', 'סרטוני הסבר', 'אנימציות קצרות בתלת־ממד'], ['/rush', 'n', 'חידות', 'כמה מטים בשלוש דקות?'], ['/endgames', 'r', 'אימון סיומים', 'תנו מט למחשב'], ['/friend', 'k', 'משחק מול חבר', 'שולחים קישור ומשחקים'], kids ? ['/stories', 'b', 'סיפורים ליד הלוח', 'סיפורים קצרים עם מסר'] : ['/openings', 'b', 'פתיחות', '20 פתיחות והגנות'], kids ? ['/values', 'k', 'ערכים מהלוח', 'מה שחמט מלמד אותנו'] : ['/secrets', 'k', 'מלכודות', 'תפסו את היריב, ואל תיתפסו']].map(([to, p, t, d], i) => <Link key={to} to={to}><Piece type={p} color={i % 2 && !adults ? 'b' : 'w'} /><b>{t}</b><span>{d}</span></Link>)}</section>
 
@@ -129,6 +133,8 @@ function Teens({ level, lessons, done, next, locked, text }) {
       <ol key={level.id}>{lessons.map((l, i) => <li key={l.id} style={{ '--i': i }}><Link to={`/lesson/${level.id}/${l.id}`} className={done(l.id) ? 'done' : ''}><Tile l={l} /><span className="cap"><b>{l.title}</b><q>{PLANS[l.id].goal}</q><small>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `כ-${minutes(l)} דקות`}</small></span></Link></li>)}</ol>
     </section>
     <Feature />
+    <Yard />
+    <Missions />
     <More />
     <section className="study"><Daily /></section>
     <Tips text={text} title="שלושה דברים שמנצחים משחקים" />
@@ -149,6 +155,8 @@ function Adults({ level, lessons, done, next, locked, text }) {
       <ol>{lessons.map(l => <li key={l.id}><Link to={`/lesson/${level.id}/${l.id}`}><Piece type={pieceOf(l.id)} /><b>{l.title}<small>{PLANS[l.id].goal}</small></b><span>{done(l.id) ? 'הושלם' : locked ? 'דורש הרשמה' : `כ-${minutes(l)} דקות`}</span></Link></li>)}</ol>
     </section>
     <Feature />
+    <Yard />
+    <Missions />
     <More />
     <section className="study"><Daily /></section>
     <section className="creed"><h2>שלושה עקרונות לכל משחק</h2><div>{text.tips.map(t => <article key={t.id}><h3>{t.title}</h3><p>{t.extraDetails}</p><p className="tip">{t.tip}</p></article>)}</div></section>
