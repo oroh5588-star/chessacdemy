@@ -15,7 +15,7 @@ function useBest() {
   const [b, set] = useState(best), { bonus } = useProgress()
   return [b, (id, v, less) => { bump('arcade'); bonus('arc-' + id, 2); const o = best(), n = { ...o, [id]: o[id] == null ? v : less ? Math.min(o[id], v) : Math.max(o[id], v) }; write(KEY, n); set(n) }]
 }
-const Top = ({ g, note }) => <header className="head"><div><Link to="/arcade">לכל המשחקים</Link><h1>{g.title}</h1></div>{note && <p>{note}</p>}</header>
+const Top = ({ g, note }) => <header className="head"><div><Link to="/arcade">{useProgress().mode === 'adults' ? 'לכל התרגילים' : 'לכל המשחקים'}</Link><h1>{g.title}</h1></div>{note && <p>{note}</p>}</header>
 const Pick = ({ label, list, value, onPick }) => <div className="chips" role="group" aria-label={label}>{list.map(([v, t]) => <button key={v} aria-pressed={v === value} onClick={() => onPick(v)}>{t}</button>)}</div>
 
 /* מלחמת רגלים */
@@ -91,16 +91,16 @@ function Squares({ g }) {
 }
 
 export const GAMES = [
-  { id: 'pawns', piece: 'p', title: 'מלחמת רגלים', text: 'רק רגלים. מי יגיע ראשון לקצה?', el: Pawns },
-  { id: 'tour', piece: 'n', title: 'מסע הפרש', text: 'קופצים על כל הלוח בלי לחזור.', el: Tour },
-  { id: 'queens', piece: 'q', title: 'שמונה מלכות', text: 'חידה מפורסמת, מלוח קטן ועד לוח מלא.', el: Queens },
-  { id: 'memory', piece: 'b', title: 'זיכרון של אלופים', text: 'מסתכלים כמה שניות ובונים מחדש.', el: Memory },
-  { id: 'squares', piece: 'r', title: 'צייד המשבצות', text: 'איפה e4? לומדים את הלוח מהר.', el: Squares }
+  { id: 'pawns', piece: 'p', title: 'מלחמת רגלים', text: 'רק רגלים. מי יגיע ראשון לקצה?', pro: { title: 'מרוץ הרגלים', text: 'פריצה, ספירת מהלכים ורגלי עובר, מול המחשב.' }, el: Pawns },
+  { id: 'tour', piece: 'n', title: 'מסע הפרש', text: 'קופצים על כל הלוח בלי לחזור.', pro: { title: 'מסלול הפרש', text: 'בעיה מתמטית קלאסית: ביקור בכל משבצת, פעם אחת.' }, el: Tour },
+  { id: 'queens', piece: 'q', title: 'שמונה מלכות', text: 'חידה מפורסמת, מלוח קטן ועד לוח מלא.', pro: { title: 'בעיית שמונה המלכות', text: 'חידת הצבה מפורסמת, מלוח קטן ועד לוח מלא.' }, el: Queens },
+  { id: 'memory', piece: 'b', title: 'זיכרון של אלופים', text: 'מסתכלים כמה שניות ובונים מחדש.', pro: { title: 'זיכרון עמדות', text: 'שחזור עמדה מהזיכרון, ברמת קושי עולה.' }, el: Memory },
+  { id: 'squares', piece: 'r', title: 'צייד המשבצות', text: 'איפה e4? לומדים את הלוח מהר.', pro: { title: 'קואורדינטות', text: 'זיהוי משבצות מהיר, בסיס לקריאת רישום.' }, el: Squares }
 ]
 export default function Arcade() {
-  const { id } = useParams(), g = GAMES.find(x => x.id === id)
+  const { mode } = useProgress(), pro = mode === 'adults', list = pro ? GAMES.map(x => ({ ...x, ...x.pro })) : GAMES, { id } = useParams(), g = list.find(x => x.id === id)
   if (g) return <g.el g={g} />
   if (id) return <Navigate to="/arcade" replace />
-  return <div className="page"><header className="head"><h1>המגרש</h1><p>משחקי לוח קצרים. כל אחד מחזק משהו אחר.</p></header>
-    <ul className="yard">{[...GAMES.map(x => ['/arcade/' + x.id, x.piece, x.title, x.text]), ['/stars', 'k', 'ציד הכוכבים', '30 שלבים עם קירות ושומרים.'], ['/rivals', 'k', 'היריבים', 'שישה יריבים, ולכל אחד סגנון משלו.'], ['/workshop', 'p', 'סדנת החידות', 'בונים חידה ושולחים לחבר.']].map(([to, p, t, d], i) => <li key={to}><Link to={to}><Piece type={p} color={(i + (i >> 2)) % 2 ? 'b' : 'w'} /><span><b>{t}</b>{d}</span></Link></li>)}</ul></div>
+  return <div className="page"><header className="head"><h1>{pro ? 'מיומנויות' : 'המגרש'}</h1><p>{pro ? 'תרגילים קצרים וממוקדים. כל אחד מחזק יכולת אחת.' : 'משחקי לוח קצרים. כל אחד מחזק משהו אחר.'}</p></header>
+    <ul className="yard">{[...list.map(x => ['/arcade/' + x.id, x.piece, x.title, x.text]), ...(pro ? [['/lab', 'k', 'מעבדת השחמט', 'מבני רגלים, מחקר ותוכנית אימון.'], ['/rivals', 'k', 'יריבים לפי סגנון', 'שישה סגנונות משחק, מהתוקף ועד הפוזיציוני.'], ['/workshop', 'p', 'סדנת החידות', 'הרכבת בעיות מט ובדיקת הפתרון.']] : [['/stars', 'k', 'ציד הכוכבים', '30 שלבים עם קירות ושומרים.'], ['/rivals', 'k', 'היריבים', 'שישה יריבים, ולכל אחד סגנון משלו.'], ['/workshop', 'p', 'סדנת החידות', 'בונים חידה ושולחים לחבר.']])].map(([to, p, t, d], i) => <li key={to}><Link to={to}><Piece type={p} color={(i + (i >> 2)) % 2 ? 'b' : 'w'} /><span><b>{t}</b>{d}</span></Link></li>)}</ul></div>
 }

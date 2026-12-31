@@ -21,8 +21,8 @@ function Traps() {
     <Replay moves={moves} side={x.side} intro={<><h3>{x.title}</h3><p>{x.idea}</p><p>לחצו על "הבא" וצפו איך המלכודת נסגרת.</p></>} /><p className="note"><b>איך לא ליפול בה:</b> {x.avoid}</p></>
 }
 export default function Secrets() {
-  const [tab, setTab] = useState('traps')
-  return <div className="page"><header className="head"><h1>טריקים ומלכודות</h1><p>תכירו אותם לפני שמישהו ישחק אותם נגדכם</p></header>
-    <div className="tabs" role="group" aria-label="סוג"><button aria-pressed={tab === 'traps'} onClick={() => setTab('traps')}>מלכודות בפתיחה</button><button aria-pressed={tab === 'tactics'} onClick={() => setTab('tactics')}>תכסיסים של אלופים</button></div>
+  const [tab, setTab] = useState('traps'), pro = useProgress().mode === 'adults'
+  return <div className="page"><header className="head"><h1>{pro ? 'מלכודות ותבניות' : 'טריקים ומלכודות'}</h1><p>{pro ? 'מלכודות פתיחה נפוצות, והדרך להימנע מהן' : 'תכירו אותם לפני שמישהו ישחק אותם נגדכם'}</p></header>
+    <div className="tabs" role="group" aria-label="סוג"><button aria-pressed={tab === 'traps'} onClick={() => setTab('traps')}>מלכודות בפתיחה</button><button aria-pressed={tab === 'tactics'} onClick={() => setTab('tactics')}>{pro ? 'תבניות מתקדמות' : 'תכסיסים של אלופים'}</button></div>
     {tab === 'traps' ? <Traps /> : <Gate><Tactics /></Gate>}</div>
 }

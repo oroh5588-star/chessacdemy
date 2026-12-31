@@ -13,7 +13,7 @@ import { play } from '../lib/sound.js'
 import { rival } from '../data/rivals.js'
 
 const LV = { easy: 'מחשב, קל', medium: 'מחשב, בינוני', hard: 'מחשב, קשה', grandmaster: 'מחשב, רב-אומן', friend: 'חבר לידי' }, RES = { win: 'ניצחון', loss: 'הפסד', draw: 'תיקו', duo: 'משחק לשניים' }
-const name = g => rival(g.level)?.name || LV[g.level] || 'מחשב'
+const name = (g, mode) => rival(g.level, mode)?.name || LV[g.level] || 'מחשב'
 const pgn = g => { const c = new Chess(); for (const m of g.moves) c.move(m); const out = []; g.moves.forEach((m, i) => { if (i % 2 === 0) out.push(i / 2 + 1 + '.'); out.push(m) }); return out.join(' ') }
 function Lessons({ think }) {
   const [list, setList] = useState(mine), [fen, setFen] = useState(() => (mine().find(p => !p.ok) || mine()[0])?.fen), p = list.find(x => x.fen === fen), [s, setS] = useState({ st: null }), { bonus } = useProgress()
@@ -33,10 +33,11 @@ function Lessons({ think }) {
       <ol className="grid">{list.map((x, i) => <li key={x.fen}><button aria-current={x.fen === fen ? 'true' : undefined} aria-label={`חידה ${i + 1}${x.ok ? ', נפתרה' : ''}`} onClick={() => open(x.fen)}>{x.ok ? <Star /> : i + 1}</button></li>)}</ol></div></div>
 }
 function Past({ think }) {
+  const { mode } = useProgress()
   const [list] = useState(games), [at, setAt] = useState(null), [rev, setRev] = useState(false), [ok, setOk] = useState(false), g = list[at]
   if (!list.length) return <div className="panel"><h2>עוד אין משחקים שמורים</h2><p>כל משחק שתסיימו נגד המחשב, או עם חבר על אותו מסך, יישמר כאן. אפשר יהיה לעבור עליו מהלך אחרי מהלך.</p><div className="row"><Link className="btn" to="/play">למשחק</Link></div></div>
-  if (g) return <><p className="small"><button className="link" onClick={() => { setAt(null); setRev(false); setOk(false) }}>לכל המשחקים</button></p><Replay moves={g.list || (g.list = g.moves.map(san => ({ san, text: '' })))} side={g.side} intro={<><h2>{name(g)}: {RES[g.res]}</h2><p>לחצו על "הבא", או על אחד המהלכים.</p></>} /><div className="row">{g.res !== 'duo' && !rev && <button className="btn" onClick={() => setRev(true)}>מה אפשר ללמוד מהמשחק הזה?</button>}<button className="btn alt" onClick={() => navigator.clipboard?.writeText(pgn(g)).then(() => setOk(true), () => {})}>{ok ? 'המשחק הועתק' : 'העתקת המשחק ככתב'}</button></div>{rev && <Review moves={g.moves} side={g.side} think={think} />}</>
-  return <ul className="past">{list.map((g, i) => <li key={g.d}><button onClick={() => setAt(i)}><b className={g.res}>{RES[g.res]}</b><span>{name(g)}</span><span>{Math.ceil(g.moves.length / 2)} מהלכים</span><time>{new Date(g.d).toLocaleDateString('he-IL')}</time></button></li>)}</ul>
+  if (g) return <><p className="small"><button className="link" onClick={() => { setAt(null); setRev(false); setOk(false) }}>לכל המשחקים</button></p><Replay moves={g.list || (g.list = g.moves.map(san => ({ san, text: '' })))} side={g.side} intro={<><h2>{name(g, mode)}: {RES[g.res]}</h2><p>לחצו על "הבא", או על אחד המהלכים.</p></>} /><div className="row">{g.res !== 'duo' && !rev && <button className="btn" onClick={() => setRev(true)}>מה אפשר ללמוד מהמשחק הזה?</button>}<button className="btn alt" onClick={() => navigator.clipboard?.writeText(pgn(g)).then(() => setOk(true), () => {})}>{ok ? 'המשחק הועתק' : 'העתקת המשחק ככתב'}</button></div>{rev && <Review moves={g.moves} side={g.side} think={think} />}</>
+  return <ul className="past">{list.map((g, i) => <li key={g.d}><button onClick={() => setAt(i)}><b className={g.res}>{RES[g.res]}</b><span>{name(g, mode)}</span><span>{Math.ceil(g.moves.length / 2)} מהלכים</span><time>{new Date(g.d).toLocaleDateString('he-IL')}</time></button></li>)}</ul>
 }
 export default function Diary() {
   const [tab, setTab] = useState('mine'), think = useEngine()

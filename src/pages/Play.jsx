@@ -21,13 +21,13 @@ const fresh = (level, side, mins) => ({ level, side, mins, moves: [], time: mins
 // תלת־ממד הוא ברירת המחדל במסך רחב. בטלפון ובמצב של פחות תנועה מתחילים בלוח הרגיל
 export const first = () => read(VIEW, matchMedia('(min-width:760px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches ? '3d' : '2d')
 export default function Play() {
-  const { kids, winRival } = useProgress(), think = useEngine(), { state } = useLocation(), nav = useNavigate()
+  const { kids, mode, winRival } = useProgress(), think = useEngine(), { state } = useLocation(), nav = useNavigate()
   const [g, setG] = useState(() => { if (rival(state?.rival)) return fresh(state.rival, 'w', 0); const s = read(KEY, null); return s?.moves && s.side ? s : fresh(kids ? 'easy' : 'medium', 'w', 0) })
   const [busy, setBusy] = useState(false), [hint, setHint] = useState(null), [flip, setFlip] = useState(false), [setup, setSetup] = useState(null), [rev, setRev] = useState(false), run = useRef(0)
   const [view, setView] = useState(first), Table = view === '3d' ? Board3D : Board, show = v => { setView(v); write(VIEW, v) }
   const c = useMemo(() => { const x = new Chess(); try { for (const m of g.moves) x.move(m) } catch { /* משחק שמור פגום */ } return x }, [g.moves])
   const hist = useMemo(() => c.history({ verbose: true }), [c]), turn = c.turn(), duo = g.level === 'friend', mine = duo || turn === g.side, ended = g.over || c.isGameOver()
-  const rv = rival(g.level), foe = rv ? rv.name : 'המחשב'
+  const rv = rival(g.level, mode), foe = rv ? rv.name : 'המחשב'
   useEffect(() => write(KEY, g), [g])
   useEffect(() => { if (state?.rival) nav('/play', { replace: true, state: null }) }, []) // רענון לא יתחיל את המשחק מחדש
   useEffect(() => { // משחק שהסתיים נשמר ביומן

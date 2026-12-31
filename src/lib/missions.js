@@ -11,17 +11,18 @@ const POOL = [
   { id: 'lessons', n: 1, text: 'לסיים שיעור', to: '/', piece: 'k', open: p => p.completedLessons.length < LESSON_N - 12 },
   { id: 'puzzles', n: 3, text: 'לפתור שלוש חידות חדשות', to: '/practice', piece: 'n', open: p => p.solvedPuzzles.length < PUZZLES.length - 5 },
   { id: 'games', n: 1, text: 'לשחק משחק שלם', to: '/play', piece: 'r', open: () => true },
-  { id: 'arcade', n: 2, text: 'לנצח פעמיים במגרש', to: '/arcade', piece: 'p', open: () => true },
-  { id: 'hunts', n: 2, text: 'לעבור שני שלבים בציד הכוכבים', to: '/stars', piece: 'q', open: p => p.hunts.length < 28 },
+  { id: 'arcade', n: 2, text: 'לנצח פעמיים במגרש', pro: 'להשלים שני תרגילי מיומנות', to: '/arcade', piece: 'p', open: () => true },
+  { id: 'hunts', n: 2, text: 'לעבור שני שלבים בציד הכוכבים', to: '/stars', piece: 'q', young: true, open: p => p.hunts.length < 28 },
   { id: 'films', n: 1, text: 'לראות סרטון חדש', to: '/films', piece: 'q', open: p => p.watchedFilms.length < FILMS.length - 6 },
   { id: 'made', n: 1, text: 'לבנות חידה בסדנה', to: '/workshop', piece: 'b', open: () => true }
 ]
-export function missions(progress) {
+export function missions(progress, mode) {
   const d = today(), now = count(progress); let s = read(KEY, null)
-  if (s?.d !== d || !s.base || !Array.isArray(s.ids)) {
-    const l = POOL.filter(m => m.open(progress)), ids = ['daily']
+  if (s?.d !== d || !s.base || !s.by) { s = { d, by: {}, base: { ...now, daily: 0 } }; write(KEY, s) }
+  if (!s.by[mode]) {
+    const l = POOL.filter(m => m.open(progress) && !(m.young && mode === 'adults')), ids = ['daily']
     for (let i = 0; ids.length < 3 && i < l.length; i++) ids.push(l[(d * 2 + i) % l.length].id)
-    s = { d, ids, base: { ...now, daily: 0 } }; write(KEY, s)
+    s.by[mode] = ids; write(KEY, s)
   }
-  return s.ids.map(id => { const m = id === 'daily' ? { id, n: 1, text: 'לפתור את חידת היום', daily: true, piece: 'n' } : POOL.find(x => x.id === id); return { ...m, got: Math.min(m.n, Math.max(0, now[id] - s.base[id])) } })
+  return s.by[mode].map(id => { const m = id === 'daily' ? { id, n: 1, text: 'לפתור את חידת היום', daily: true, piece: 'n' } : POOL.find(x => x.id === id); return { ...m, text: mode === 'adults' && m.pro || m.text, got: Math.min(m.n, Math.max(0, now[id] - s.base[id])) } })
 }

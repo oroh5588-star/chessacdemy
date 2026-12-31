@@ -9,7 +9,7 @@ import Prose from '../components/Prose.jsx'
 import Quest from '../components/Quest.jsx'
 import { LEVELS, lessonsOf, pieceOf } from '../data/levels.js'
 import { KIDS, QUESTS } from '../data/kids.js'
-import { PLANS, minutes, shuffled } from '../data/plans.js'
+import { PLANS, shuffled } from '../data/plans.js'
 import { useProgress } from '../lib/progress.jsx'
 import { Gate } from './Auth.jsx'
 
@@ -64,7 +64,7 @@ function Plan() {
   const groups = [...new Set(flow.map(f => PARTS[f.k]))].map(t => ({ t, ks: flow.flatMap((f, k) => PARTS[f.k] === t ? [k] : []) })), s = at.k === 'learn' && lesson.content[at.j], text = s && (simple?.[at.j] || s.text)
   const right = (ans[0] === plan.quiz[1][0]) + (ans[1] === (plan.yes[1] ? 'נכון' : 'לא נכון'))
   const step = {
-    open: () => <div className="split"><div className="stage"><Board fen={lesson.content[0].fen || lesson.fen} marks={lesson.content[0].highlight} /></div><div className="panel">{kids && <Guide id={lesson.id} />}<h2>מה נלמד היום?</h2><p className="goal">{plan.goal}</p>{kids && <ReadAloud text={plan.goal} />}<dl className="facts"><div><dt>זמן</dt><dd>כ-{minutes(lesson)} דקות</dd></div><div><dt>רמה</dt><dd>{level.title}</dd></div><div><dt>בשיעור</dt><dd>הסבר, תרגול ובוחן</dd></div></dl></div></div>,
+    open: () => <div className="split"><div className="stage"><Board fen={lesson.content[0].fen || lesson.fen} marks={lesson.content[0].highlight} /></div><div className="panel">{kids && <Guide id={lesson.id} />}<h2>מה נלמד היום?</h2><p className="goal">{plan.goal}</p>{kids && <ReadAloud text={plan.goal} />}<dl className="facts"><div><dt>מה כולל</dt><dd>הסבר, תרגיל ובוחן</dd></div><div><dt>רמה</dt><dd>{level.title}</dd></div><div><dt>בשיעור</dt><dd>הסבר, תרגול ובוחן</dd></div></dl></div></div>,
     learn: () => <div className="split"><div className="stage"><Board fen={s.fen || lesson.fen} marks={s.highlight} /><Marks h={s.highlight} /></div><div className="panel" key={n}>{kids && <Guide id={lesson.id} />}<Prose text={text} />{kids && <ReadAloud text={text} />}</div></div>,
     quest: () => <Quest quest={quest} onDone={() => {}} />,
     try: () => <Try key={lesson.id} plan={plan} kids={kids} />, slip: () => <Slip key={lesson.id} plan={plan} kids={kids} />, quiz: () => <Quiz id={lesson.id} plan={plan} ans={ans} setAns={setAns} kids={kids} />,

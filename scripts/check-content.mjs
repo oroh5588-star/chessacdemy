@@ -14,6 +14,7 @@ import { TRAPS } from '../src/data/traps.js'
 import { PRO } from '../src/data/pro.js'
 import { hunts, solve, danger } from '../src/lib/hunt.js'
 import { PLANS } from '../src/data/plans.js'
+import { REAL, STRUCTURES } from '../src/data/lab.js'
 let bad = 0
 const fail = (...a) => { bad++; console.log('✗', ...a) }
 for (const f of FILMS) { const c = new Chess(); try { for (const s of f.scenes) { if (s.set) c.load(s.set, { skipValidation: true }); if (s.move) { const m = step(c, s.move); if (m.san !== s.move) fail('סרט', f.id, 'כתיב', m.san) } } } catch (e) { fail('סרט', f.id, e.message) } }
@@ -25,6 +26,8 @@ for (const l of Object.values(LESSONS).flat()) {
   if (p.do.length !== 5 || p.slip.length !== 3 || p.quiz[1].length !== 3 || p.yes.length !== 3 || p.sum.length !== 3 || !p.goal) fail('מערך שיעור לא שלם', l.id)
 }
 for (const l of hunts()) if (solve(l) !== l.best || danger(l).some(s => s === l.from || l.stars.includes(s)) || new Set([l.from, ...l.stars, ...l.walls]).size !== 1 + l.stars.length + l.walls.length) fail('ציד הכוכבים', l.id)
+for (const s of STRUCTURES) try { new Chess(s.fen).move({ from: s.move.slice(0, 2), to: s.move.slice(2) }) } catch (x) { fail('מבנה', s.id, x.message) }
+for (const [id, n] of REAL) if (!(GAMES.find(g => g.id === id)?.moves.length >= n)) fail('עמדת ניסוי', id)
 for (const e of ENDGAMES) try { new Chess(e.fen) } catch (x) { fail('סיום', e.id, x.message) }
 for (const p of PUZZLES) {
   if (p.id > 100) { try { const c = new Chess(p.fen); for (const m of p.solution) c.move(m); if (!c.isCheckmate() || c.history().join() !== p.solution.join()) fail('חידה', p.id) } catch (e) { fail('חידה', p.id, e.message) } continue }
